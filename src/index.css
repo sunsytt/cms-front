@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Paleta de la referencia: Honeydew, Cornsilk, Vanilla Custard, Willow Green, Emerald. */
+:root {
+  --page: 226 236 218;
+  --surface: 255 255 255;
+  --soft: 240 247 234;      /* Honeydew F0F7EA */
+  --cream: 255 250 224;     /* Cornsilk FFFAE0 */
+  --custard: 238 229 159;   /* Vanilla Custard EEE59F */
+  --willow: 170 212 128;    /* Willow Green AAD480 */
+  --emerald: 117 201 127;   /* Emerald 75C97F */
+  --ink: 27 42 30;
+  --muted: 99 115 101;
+  --line: 224 233 216;
+  --deep: 40 112 52;        /* verde oscuro para texto sobre fondos claros */
+}
+.dark {
+  --page: 14 20 15;
+  --surface: 24 33 26;
+  --soft: 32 44 34;
+  --cream: 44 43 28;
+  --custard: 82 77 38;
+  --willow: 70 100 50;
+  --emerald: 117 201 127;
+  --ink: 236 244 232;
+  --muted: 160 177 160;
+  --line: 46 61 48;
+  --deep: 150 214 150;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-page font-sans text-ink antialiased;
+  background-image:
+    radial-gradient(60rem 40rem at 0% 0%, rgb(var(--willow) / 0.55), transparent 60%),
+    radial-gradient(50rem 40rem at 100% 100%, rgb(var(--custard) / 0.45), transparent 60%),
+    radial-gradient(40rem 30rem at 100% 0%, rgb(var(--emerald) / 0.25), transparent 60%);
+  background-attachment: fixed;
+}
+::selection { background: rgb(var(--emerald) / 0.45); }
+
+/* ------------------------------------------------------------------
+   Vista previa de un artículo con tema. Replica las reglas .themed / .bloque / .tam-*
+   del blog (builder-api/templates/blog/src/styles/global.css): si cambias una, cambia la otra.
+   Las variables --a-* las pone themeVars() (src/lib/theme.js).
+   ------------------------------------------------------------------ */
+.apv {
+  background: var(--a-bg); color: var(--a-text); border: 1px solid var(--a-border);
+  border-radius: var(--a-radius); padding: 2rem; margin: 0 auto; max-width: var(--a-width);
+  font-family: var(--a-body); font-size: var(--a-size); line-height: var(--a-lh);
+  overflow-wrap: anywhere;
+}
+.apv h1, .apv h2, .apv h3, .apv h4 { font-family: var(--a-heading); color: var(--a-text); line-height: 1.25; font-weight: 700; }
+.apv h1 { font-size: 2em; margin: 0 0 .4em; } .apv h2 { font-size: 1.5em; margin: 1.6em 0 .5em; } .apv h3 { font-size: 1.25em; margin: 1.4em 0 .4em; }
+.apv p { margin: 1em 0; }
+.apv a { color: var(--a-link); text-decoration: underline; }
+.apv .apv-meta { color: var(--a-muted); font-size: .875em; margin: 0 0 1.5em; }
+.apv ul { margin: 1em 0; list-style: disc; padding-left: 1.5em; } .apv ol { margin: 1em 0; list-style: decimal; padding-left: 1.5em; }
+.apv li::marker { color: var(--a-accent); }
+.apv blockquote { margin: 1.4em 0; padding-left: 1em; border-left: 4px solid var(--a-accent); font-style: italic; }
+.apv code { background: var(--a-surface); border-radius: 4px; padding: .1em .35em; font-size: .9em; }
+.apv pre { margin: 1.4em 0; padding: 1em; overflow-x: auto; border-radius: var(--a-radius); background: #1e293b; color: #e2e8f0; font-size: .85em; }
+.apv pre code { background: transparent; padding: 0; color: inherit; }
+.apv img { max-width: 100%; border-radius: var(--a-radius); margin: 1em 0; }
+.apv hr { border: 0; border-top: 1px solid var(--a-border); margin: 2em 0; }
+.apv table { width: 100%; border-collapse: collapse; margin: 1em 0; } .apv th, .apv td { border: 1px solid var(--a-border); padding: .4em .7em; text-align: left; }
+.apv .tam-s { font-size: .875em; } .apv .tam-g { font-size: 1.25em; } .apv .tam-xl { font-size: 1.6em; }
+.apv .bloque {
+  background: var(--b-bg); border: 1px solid var(--b-border); border-left-width: 4px;
+  border-radius: var(--a-radius); padding: 1rem 1.25rem; margin: 1.5rem 0;
+}
+.apv .bloque > :first-child { margin-top: 0; } .apv .bloque > :last-child { margin-bottom: 0; }
+.apv .bloque-nota { --b-bg: var(--a-nota-bg); --b-border: var(--a-nota-border); }
+.apv .bloque-consejo { --b-bg: var(--a-consejo-bg); --b-border: var(--a-consejo-border); }
+.apv .bloque-advertencia { --b-bg: var(--a-advertencia-bg); --b-border: var(--a-advertencia-border); }
+.apv .bloque-cita { --b-bg: var(--a-cita-bg); --b-border: var(--a-cita-border); font-size: 1.1em; font-style: italic; }

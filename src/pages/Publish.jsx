@@ -1,0 +1,163 @@
+import { useState } from 'react'
+import { AlertTriangle, Download, Rocket } from 'lucide-react'
+import { api } from '../api/client'
+import { useBlogs } from '../store'
+import { Badge, Button, Card, Empty, ErrorBox, PageHeader, Spinner, fmtDate, fmtWhen, useLoad, useToast } from '../components/ui'
+import { CalendarClock } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { NeedSite } from './Sites'
+
+export default function Publish() {
+  return (
+    <NeedSite>
+      <Page />
+    </NeedSite>
+  )
+}
+
+function Downloads({ result }) {
+  const items = [
+    ['Blog', result?.blog?.zipUrl],
+    ['Landing', result?.landing?.zipUrl],
+  ].filter(([, url]) => url)
+  if (!items.length) return null
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map(([label, url]) => (
+        <a
+          key={label}
+          href={url}
+          className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-surface hover:opacity-90"
+        >
+          <Download className="h-4 w-4" /> {label} (.zip)
+        </a>
+      ))}
+    </div>
+  )
+}
+
+function Page() {
+  const { blog, blogId } = useBlogs()
+  const toast = useToast()
+  const { data, loading, error, reload } = useLoad(() => api.builds.list(blogId), [blogId])
+  const posts = useLoad(() => api.posts.list(blogId), [blogId])
+  const scheduled = (posts.data || []).filter((p) => p.status === 'scheduled').sort((a, b) => a.publish_at.localeCompare(b.publish_at))
+  const [running, setRunning] = useState(false)
+  const [last, setLast] = useState(null)
+  const [runError, setRunError] = useState(null)
+
+  const run = async () => {
+    setRunning(true)
+    setRunError(null)
+    setLast(null)
+    try {
+      const b = await api.builds.run(blogId)
+      setLast(b)
+      toast(b.error ? 'La generación terminó con errores' : 'Sitio generado', b.error ? 'error' : 'ok')
+      reload()
+    } catch (e) {
+      setRunError(e.message)
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  const builds = [...(data || [])].sort((a, b) => b.id - a.id)
+  const current = last || builds[0]
+  const failed = (b) => !!b?.error || b?.status === 'failed'
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Publicar"
+        description="Genera el blog y la landing a partir del contenido actual. Cuando termine, descarga los .zip y súbelos a tu hosting (por ahora el despliegue automático a GitHub Pages es una etapa futura)."
+      />
+
+      <Card tone="willow">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-lg font-semibold">Generar “{blog?.name}”</p>
+            <p className="mt-1 max-w-xl text-sm opacity-80">
+              La primera vez puede tardar unos minutos mientras el Builder compila Astro. No cierres esta pestaña.
+            </p>
+          </div>
+          <Button variant="dark" loading={running} onClick={run}><Rocket className="h-4 w-4" /> {running ? 'Generando…' : 'Generar sitio'}</Button>
+        </div>
+      </Card>
+
+      {!blog?.site_url && (
+        <div className="flex items-start gap-2.5 rounded-2xl bg-custard/50 px-4 py-3 text-sm">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>Este sitio no tiene <b>URL pública</b>. El sitemap, los canonical y el enlace de la landing al blog saldrán incompletos. Configúrala en <b>Sitios</b>.</p>
+        </div>
+      )}
+      {runError && <ErrorBox>{runError}</ErrorBox>}
+
+      {scheduled.length > 0 && (
+        <Card tone="cream" title="Próximas publicaciones" description="A esa hora el CMS genera el sitio automáticamente (mientras esté encendido). Aparecerá aquí en el historial.">
+          <ul className="space-y-1">
+            {scheduled.map((p) => (
+              <li key={p.id}>
+                <Link to={`/articulos/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl px-2 py-2 text-sm transition hover:bg-surface/60">
+                  <span className="flex min-w-0 items-center gap-2"><CalendarClock className="h-4 w-4 shrink-0" /><span className="truncate font-medium">{p.title}</span></span>
+                  <span className="shrink-0 text-xs tabular-nums">{fmtWhen(p.publish_at)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {current && (
+        <Card title={last ? 'Resultado' : 'Última generación'} actions={<Badge tone={failed(current) ? 'red' : 'green'}>{failed(current) ? 'Con errores' : 'Correcta'}</Badge>}>
+          <p className="text-sm text-muted">Generación #{current.id} · {fmtDate(current.finished_at || current.requested_at)}</p>
+          {current.error && <div className="mt-3"><ErrorBox><pre className="whitespace-pre-wrap font-sans">{current.error}</pre></ErrorBox></div>}
+          {current.result?.mock && (
+            <p className="mt-3 rounded-2xl bg-soft px-4 py-3 text-sm">Modo simulado: el CMS está con <code>USE_MOCKS=true</code> y no genera archivos reales. Cámbialo a <code>false</code> en el <code>.env</code> del CMS.</p>
+          )}
+          {current.result?.warnings?.length > 0 && (
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {current.result.warnings.map((w, i) => (
+                <li key={i} className="flex gap-2"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /> {w}</li>
+              ))}
+            </ul>
+          )}
+          {current.result && !current.error && (
+            <div className="mt-4 space-y-3">
+              {(current.result.blog || current.result.landing) && (
+                <p className="text-sm text-muted">
+                  {current.result.blog && <>Blog: {current.result.blog.publishedPosts ?? current.result.blog.posts ?? '—'} artículos publicados. </>}
+                  {current.result.landing && 'Landing generada.'}
+                </p>
+              )}
+              <Downloads result={current.result} />
+            </div>
+          )}
+        </Card>
+      )}
+
+      <div>
+        <h2 className="mb-3 text-base font-semibold">Historial</h2>
+        {error && <ErrorBox>{error}</ErrorBox>}
+        {loading ? <Spinner /> : builds.length === 0 ? (
+          <Empty title="Aún no has generado este sitio">Pulsa “Generar sitio” para crear la primera versión.</Empty>
+        ) : (
+          <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+            {builds.slice(0, 15).map((b) => (
+              <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                <div>
+                  <p className="text-sm font-medium">Generación #{b.id}</p>
+                  <p className="text-xs text-muted">{fmtDate(b.requested_at)}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Downloads result={b.result} />
+                  <Badge tone={failed(b) ? 'red' : 'green'}>{failed(b) ? 'Error' : 'Correcta'}</Badge>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
