@@ -89,6 +89,7 @@ export const api = {
   },
   builds: {
     run: (blogId) => post('/api/build', { blogId }),
+    get: (id) => get(`/api/build/${id}`),
     list: (blogId) => get(`/api/blogs/${blogId}/builds`),
   },
   metrics: (blogId) => get(`/api/metrics/${blogId}`),

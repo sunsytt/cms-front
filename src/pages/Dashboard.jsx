@@ -110,8 +110,8 @@ function Home() {
           {last ? (
             <div className="space-y-3 text-sm">
               <div className="flex items-center gap-2">
-                <Badge tone={last.error || last.status === 'failed' ? 'red' : 'green'}>
-                  {last.error || last.status === 'failed' ? 'Con errores' : 'Correcta'}
+                <Badge tone={last.status === 'running' ? 'yellow' : last.error || last.status === 'failed' ? 'red' : 'green'}>
+                  {last.status === 'running' ? 'En curso…' : last.error || last.status === 'failed' ? 'Con errores' : 'Correcta'}
                 </Badge>
                 <span className="text-muted">#{last.id} · {fmtDate(last.finished_at || last.requested_at)}</span>
               </div>

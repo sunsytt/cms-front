@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import { AlertTriangle, Download, Rocket } from 'lucide-react'
-import { api } from '../api/client'
 import { useBlogs } from '../store'
 import { Badge, Button, Card, Empty, ErrorBox, PageHeader, Spinner, fmtDate, fmtWhen, useLoad, useToast } from '../components/ui'
 import { CalendarClock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { NeedSite } from './Sites'
+import { useEffect, useRef, useState } from 'react'
+import { BASE, api } from '../api/client'
 
 export default function Publish() {
   return (
@@ -26,7 +26,7 @@ function Downloads({ result }) {
       {items.map(([label, url]) => (
         <a
           key={label}
-          href={url}
+          href={url.startsWith('/') ? BASE + url : url}
           className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-surface hover:opacity-90"
         >
           <Download className="h-4 w-4" /> {label} (.zip)
@@ -51,20 +51,53 @@ function Page() {
     setRunError(null)
     setLast(null)
     try {
-      const b = await api.builds.run(blogId)
-      setLast(b)
-      toast(b.error ? 'La generación terminó con errores' : 'Sitio generado', b.error ? 'error' : 'ok')
-      reload()
+      const started = await api.builds.run(blogId)
+      await waitFor(started.id)
     } catch (e) {
       setRunError(e.message)
-    } finally {
       setRunning(false)
     }
   }
 
+  // La generación corre en el servidor; se consulta cada 3 s hasta que deja de estar "running".
+  const waitFor = async (id) => {
+    setRunning(true)
+    try {
+      for (;;) {
+        const b = await api.builds.get(id)
+        if (!mounted.current) return
+        if (b.status !== 'running') {
+          setLast(b)
+          toast(b.error ? 'La generación terminó con errores' : 'Sitio generado', b.error ? 'error' : 'ok')
+          reload()
+          return
+        }
+        await new Promise((r) => setTimeout(r, 3000))
+      }
+    } catch (e) {
+      if (mounted.current) setRunError(e.message)
+    } finally {
+      if (mounted.current) setRunning(false)
+    }
+  }
+
+  const mounted = useRef(true)
+  useEffect(() => () => { mounted.current = false }, [])
+  // Si al entrar ya hay una generación en curso (por ejemplo la automática), se retoma.
+  const resumed = useRef(false)
+  useEffect(() => {
+    const cur = (data || []).find((b) => b.status === 'running')
+    if (cur && !resumed.current) {
+      resumed.current = true
+      waitFor(cur.id)
+    }
+  }, [data])
+
   const builds = [...(data || [])].sort((a, b) => b.id - a.id)
   const current = last || builds[0]
   const failed = (b) => !!b?.error || b?.status === 'failed'
+  const label = (b, ok, bad) => (b?.status === 'running' ? 'En curso…' : failed(b) ? bad : ok)
+  const tone = (b) => (b?.status === 'running' ? 'yellow' : failed(b) ? 'red' : 'green')
 
   return (
     <div className="space-y-6">
@@ -151,7 +184,8 @@ function Page() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <Downloads result={b.result} />
-                  <Badge tone={failed(b) ? 'red' : 'green'}>{failed(b) ? 'Error' : 'Correcta'}</Badge>
+                  <Badge tone={tone(current)}>{label(current, 'Correcta', 'Con errores')}</Badge>
+                  <Badge tone={tone(b)}>{label(b, 'Correcta', 'Error')}</Badge>                
                 </div>
               </li>
             ))}
