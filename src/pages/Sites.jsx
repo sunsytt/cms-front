@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react'
 import { api } from '../api/client'
 import { useBlogs } from '../store'
-import { Badge, Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Textarea, slugify, useToast } from '../components/ui'
+import { Badge, Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Textarea, slugify, useToast, Select } from '../components/ui'
 
 const TONES = ['soft', 'cream', 'willow', 'custard']
-const EMPTY = { name: '', slug: '', description: '', site_url: '' }
+const EMPTY = { name: '', slug: '', description: '', site_url: '', design: '' }
 
 export function NeedSite({ children }) {
   const { blogId } = useBlogs()
@@ -44,6 +44,7 @@ export default function Sites() {
       slug: editing.slug.trim(),
       description: editing.description,
       site_url: editing.site_url.trim() || null,
+      design: editing.design || 'base',
     }
     try {
       const saved = editing.id ? await api.blogs.update(editing.id, body) : await api.blogs.create(body)
@@ -147,6 +148,12 @@ export default function Sites() {
             </Field>
             <Field label="URL pública" hint="Ej. https://sunsytt.github.io — se usa para el sitemap, canonical y el enlace de la landing al blog.">
               <Input value={editing.site_url} onChange={(e) => set('site_url', e.target.value)} placeholder="https://usuario.github.io" />
+            </Field>
+            <Field label="Diseño del sitio" hint="Define cómo se ven el blog y la landing al generarlos.">
+              <Select value={editing.design || 'base'} onChange={(e) => set('design', e.target.value)}>
+                <option value="base">Base (diseño genérico)</option>
+                <option value="journal">Journal (crema y morado)</option>
+              </Select>
             </Field>
             <Field label="Descripción">
               <Textarea value={editing.description} onChange={(e) => set('description', e.target.value)} />

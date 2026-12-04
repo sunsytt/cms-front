@@ -18,6 +18,7 @@ const shortDay = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('es-MX'
 
 // Barras de visitas por día en SVG (sin librerías). Las fechas del eje salen del primer, medio y último día.
 function DayChart({ days }) {
+  if (!days.length) return <p className="text-sm text-muted">Sin datos en este periodo.</p>
   const W = 640, H = 180, PAD = 24
   const max = Math.max(1, ...days.map((d) => d.visitas))
   const step = (W - PAD * 2) / days.length
@@ -70,6 +71,9 @@ function Page() {
   const [days, setDays] = useState(30)
   const { data, loading, error } = useLoad(() => api.metrics(blogId, days), [blogId, days])
   const empty = data && data.visitas === 0
+  const porDia = data?.porDia ?? []
+  const topArticulos = data?.topArticulos ?? []
+  const referidores = data?.referidores ?? []
 
   return (
     <div className="space-y-6">
@@ -110,14 +114,14 @@ function Page() {
           ) : (
             <>
               <Card title="Visitas por día">
-                <DayChart days={data.porDia} />
+                <DayChart days={porDia} />
               </Card>
               <div className="grid gap-6 lg:grid-cols-2">
                 <Card title="Artículos más vistos">
-                  <Ranking items={data.topArticulos} name={(p) => p.ruta} count={(p) => p.visitas} empty="Sin datos todavía." />
+                  <Ranking items={topArticulos} name={(p) => p.ruta} count={(p) => p.visitas} empty="Sin datos todavía." />
                 </Card>
                 <Card title="De dónde llegan">
-                  <Ranking items={data.referidores} name={(r) => r.origen} count={(r) => r.visitas} empty="Todas las visitas fueron directas o internas." />
+                  <Ranking items={referidores} name={(r) => r.origen} count={(r) => r.visitas} empty="Todas las visitas fueron directas o internas." />
                 </Card>
               </div>
             </>
