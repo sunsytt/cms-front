@@ -1,4 +1,4 @@
-import { AlertTriangle, Download, Rocket } from 'lucide-react'
+import { AlertTriangle, Download, Rocket, ExternalLink, UploadCloud } from 'lucide-react'
 import { useBlogs } from '../store'
 import { Badge, Button, Card, Empty, ErrorBox, PageHeader, Spinner, fmtDate, fmtWhen, useLoad, useToast } from '../components/ui'
 import { CalendarClock } from 'lucide-react'
@@ -32,6 +32,62 @@ function Downloads({ result }) {
           <Download className="h-4 w-4" /> {label} (.zip)
         </a>
       ))}
+    </div>
+  )
+}
+
+/** Botones para subir el blog y la landing a GitHub Pages, con el resultado de la última subida. */
+function GitHubPublish({ build, blog, onDone }) {
+  const toast = useToast()
+  const [busy, setBusy] = useState(null)
+  const [err, setErr] = useState(null)
+  const kinds = [
+    ['blog', 'Blog', blog?.blog_repo],
+    ['landing', 'Landing', blog?.landing_repo],
+  ].filter(([kind]) => build.result?.[kind])
+  if (!kinds.length) return null
+
+  const go = async (kind) => {
+    setBusy(kind)
+    setErr(null)
+    try {
+      await api.builds.publish(build.id, kind)
+      toast('Publicado en GitHub. Pages tarda uno o dos minutos en actualizarse.', 'ok')
+      await onDone(build.id)
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="space-y-3 border-t border-line pt-4">
+      <p className="text-sm font-medium">Publicar en GitHub Pages</p>
+      {kinds.map(([kind, label, repo]) => {
+        const done = build.result?.published?.[kind]
+        return (
+          <div key={kind} className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 text-sm">
+              <p className="font-medium">{label} {repo ? <span className="font-normal text-muted">→ {repo}</span> : null}</p>
+              {done ? (
+                <p className="text-xs text-muted">
+                  Subido {fmtDate(done.at)} · commit {done.commit.slice(0, 7)}{done.mock ? ' (simulado)' : ''}{' '}
+                  {!done.mock && <a href={done.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">ver sitio <ExternalLink className="h-3 w-3" /></a>}
+                </p>
+              ) : !repo ? (
+                <p className="text-xs text-muted">Falta el repositorio. Configúralo en <Link to="/sitios" className="underline">Sitios</Link>.</p>
+              ) : null}
+            </div>
+            {repo && (
+              <Button variant="dark" loading={busy === kind} disabled={busy !== null} onClick={() => go(kind)}>
+                <UploadCloud className="h-4 w-4" /> {done ? 'Volver a publicar' : 'Publicar'}
+              </Button>
+            )}
+          </div>
+        )
+      })}
+      {err && <ErrorBox>{err}</ErrorBox>}
     </div>
   )
 }
@@ -92,6 +148,12 @@ function Page() {
       waitFor(cur.id)
     }
   }, [data])
+
+  const afterPublish = async (id) => {
+    const fresh = await api.builds.get(id)
+    if (last?.id === id) setLast(fresh)
+    reload()
+  }
 
   const builds = [...(data || [])].sort((a, b) => b.id - a.id)
   const current = last || builds[0]
@@ -164,6 +226,7 @@ function Page() {
                 </p>
               )}
               <Downloads result={current.result} />
+              <GitHubPublish build={current} blog={blog} onDone={afterPublish} />
             </div>
           )}
         </Card>

@@ -91,6 +91,7 @@ export const api = {
     run: (blogId) => post('/api/build', { blogId }),
     get: (id) => get(`/api/build/${id}`),
     list: (blogId) => get(`/api/blogs/${blogId}/builds`),
+    publish: (id, kind) => post(`/api/build/${id}/publish/${kind}`, {}),
   },
   metrics: (blogId, days = 30) => get(`/api/metrics/${blogId}?days=${days}`),
 }

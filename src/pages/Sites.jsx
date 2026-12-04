@@ -6,7 +6,7 @@ import { useBlogs } from '../store'
 import { Badge, Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Textarea, slugify, useToast, Select } from '../components/ui'
 
 const TONES = ['soft', 'cream', 'willow', 'custard']
-const EMPTY = { name: '', slug: '', description: '', site_url: '', design: '' }
+const EMPTY = { name: '', slug: '', description: '', site_url: '', design: 'base', blog_repo: '', landing_repo: '', publish_branch: 'main'  }
 
 export function NeedSite({ children }) {
   const { blogId } = useBlogs()
@@ -32,7 +32,7 @@ export default function Sites() {
   const open = (b) => {
     setError(null)
     setSlugTouched(!!b)
-    setEditing(b ? { ...EMPTY, ...b, site_url: b.site_url || '' } : { ...EMPTY })
+    setEditing(b ? { ...EMPTY, ...b, site_url: b.site_url || '',blog_repo: b.blog_repo || '', landing_repo: b.landing_repo || '' } : { ...EMPTY })
   }
   const set = (k, v) => setEditing((e) => ({ ...e, [k]: v }))
 
@@ -45,6 +45,9 @@ export default function Sites() {
       description: editing.description,
       site_url: editing.site_url.trim() || null,
       design: editing.design || 'base',
+      blog_repo: editing.blog_repo.trim() || null,
+      landing_repo: editing.landing_repo.trim() || null,
+      publish_branch: editing.publish_branch.trim() || 'main',
     }
     try {
       const saved = editing.id ? await api.blogs.update(editing.id, body) : await api.blogs.create(body)
@@ -154,6 +157,15 @@ export default function Sites() {
                 <option value="base">Base (diseño genérico)</option>
                 <option value="journal">Journal (crema y morado)</option>
               </Select>
+            </Field>
+            <Field label="Repositorio del blog (GitHub Pages)" hint="Formato usuario/repositorio. Ej. sunsytt/sunsytt.github.io. El repo debe tener al menos un commit.">
+              <Input value={editing.blog_repo} onChange={(e) => set('blog_repo', e.target.value)} placeholder="usuario/repositorio" />
+            </Field>
+            <Field label="Repositorio de la landing (GitHub Pages)" hint="Puede ser otro repositorio distinto al del blog.">
+              <Input value={editing.landing_repo} onChange={(e) => set('landing_repo', e.target.value)} placeholder="usuario/repositorio" />
+            </Field>
+            <Field label="Rama de publicación" hint="La rama que sirve GitHub Pages (main, master o gh-pages).">
+              <Input value={editing.publish_branch} onChange={(e) => set('publish_branch', e.target.value)} placeholder="main" />
             </Field>
             <Field label="Descripción">
               <Textarea value={editing.description} onChange={(e) => set('description', e.target.value)} />
