@@ -92,7 +92,7 @@ export const api = {
     get: (id) => get(`/api/build/${id}`),
     list: (blogId) => get(`/api/blogs/${blogId}/builds`),
   },
-  metrics: (blogId) => get(`/api/metrics/${blogId}`),
+  metrics: (blogId, days = 30) => get(`/api/metrics/${blogId}?days=${days}`),
 }
 
 /** Devuelve null si el recurso aún no existe (404) en lugar de lanzar. */
