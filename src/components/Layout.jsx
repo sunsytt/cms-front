@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   BarChart3, ChevronRight, FileText, FolderKanban, Globe, KeyRound, LayoutDashboard, LayoutTemplate,
-  Menu, Moon, Plug, Rocket, ShieldCheck, Sparkles, Sun, User, Mail, PanelTop,
+  Menu, Moon, Plug, Rocket, ShieldCheck, Sparkles, Sun, User, Mail, PanelTop, LogOut,
 } from 'lucide-react'
 import { useBlogs } from '../store'
 import { cx, ErrorBox, Spinner } from './ui'
+import { getToken, logout } from '../api/client'
 
 const MAIN = [
   { to: '/', label: 'Resumen', icon: LayoutDashboard, end: true },
@@ -102,6 +103,15 @@ function Sidebar({ onNavigate }) {
       <Group title="Próximas etapas">
         {SOON.map((i) => <NavItem key={i.to} {...i} soon onClick={onNavigate} />)}
       </Group>
+        {getToken() && (
+          <button
+            type="button"
+            onClick={logout}
+            className="flex w-full items-center gap-3 rounded-full px-3.5 py-2 text-sm text-ink/75 transition hover:bg-surface/60 hover:text-ink"
+          >
+            <LogOut className="h-[18px] w-[18px]" strokeWidth={1.8} /> Cerrar sesión
+          </button>
+        )}
 
       <div className="mt-auto pt-6">
         <ThemeToggle />

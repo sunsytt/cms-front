@@ -5,7 +5,8 @@ import { CalendarClock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { NeedSite } from './Sites'
 import { useEffect, useRef, useState } from 'react'
-import { BASE, api } from '../api/client'
+import { api, downloadFile } from '../api/client'
+
 
 export default function Publish() {
   return (
@@ -16,6 +17,7 @@ export default function Publish() {
 }
 
 function Downloads({ result }) {
+  const toast = useToast()
   const items = [
     ['Blog', result?.blog?.zipUrl],
     ['Landing', result?.landing?.zipUrl],
@@ -24,13 +26,14 @@ function Downloads({ result }) {
   return (
     <div className="flex flex-wrap gap-2">
       {items.map(([label, url]) => (
-        <a
+        <button
           key={label}
-          href={url.startsWith('/') ? BASE + url : url}
+          type="button"
+          onClick={() => downloadFile(url, `${label.toLowerCase()}.zip`).catch((e) => toast(e.message, 'error'))}
           className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-surface hover:opacity-90"
         >
           <Download className="h-4 w-4" /> {label} (.zip)
-        </a>
+        </button>
       ))}
     </div>
   )
@@ -165,7 +168,7 @@ function Page() {
     <div className="space-y-6">
       <PageHeader
         title="Publicar"
-        description="Genera el blog y la landing a partir del contenido actual. Cuando termine, descarga los .zip y súbelos a tu hosting (por ahora el despliegue automático a GitHub Pages es una etapa futura)."
+        description="Genera el blog y la landing a partir del contenido actual. Cuando termine, puedes publicarlo en GitHub Pages desde aquí (configura los repositorios en Sitios) o descargar los .zip."      
       />
 
       <Card tone="willow">
@@ -247,7 +250,6 @@ function Page() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <Downloads result={b.result} />
-                  <Badge tone={tone(current)}>{label(current, 'Correcta', 'Con errores')}</Badge>
                   <Badge tone={tone(b)}>{label(b, 'Correcta', 'Error')}</Badge>                
                 </div>
               </li>
