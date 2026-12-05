@@ -63,8 +63,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                   <Route path="metricas" element={<Metrics />} />
                   <Route path="plantillas" element={<Templates />} />
                   <Route path="plantillas/:id" element={<TemplateEditor />} />
-                  <Route path="conexiones" element={<ComingSoon page="conexiones" />} />
-                  <Route path="seguridad" element={<ComingSoon page="seguridad" />} />
                   <Route path="*" element={<Dashboard />} />
                 </Route>
               </Routes>
