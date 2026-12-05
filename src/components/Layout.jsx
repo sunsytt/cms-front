@@ -22,7 +22,7 @@ const MAIN = [
 const SETTINGS = [{ to: '/sitios', label: 'Sitios', icon: Globe }]
 
 
-const TITLES = Object.fromEntries([...MAIN, ...SETTINGS, ...SOON].map((i) => [i.to, i.label]))
+const TITLES = Object.fromEntries([...MAIN, ...SETTINGS].map((i) => [i.to, i.label]))
 
 function NavItem({ to, label, icon: Icon, end, soon, onClick }) {
   return (
