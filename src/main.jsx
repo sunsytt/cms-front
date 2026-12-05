@@ -15,7 +15,6 @@ import TemplateEditor from './pages/TemplateEditor'
 import { AboutPage, ContactPage, LandingPage } from './pages/Singletons'
 import Publish from './pages/Publish'
 import Metrics from './pages/Metrics'
-import ComingSoon from './pages/ComingSoon'
 import Login from './pages/Login'
 import { api, getToken } from './api/client'
 
