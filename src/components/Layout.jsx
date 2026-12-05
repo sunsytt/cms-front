@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   BarChart3, ChevronRight, FileText, FolderKanban, Globe, KeyRound, LayoutDashboard, LayoutTemplate,
-  Menu, Moon, Plug, Rocket, ShieldCheck, Sparkles, Sun, User, Mail, PanelTop, LogOut,
+  Menu, Moon, Rocket, Sparkles, Sun, User, Mail, PanelTop, LogOut,
 } from 'lucide-react'
 import { useBlogs } from '../store'
 import { cx, ErrorBox, Spinner } from './ui'
@@ -20,10 +20,7 @@ const MAIN = [
   { to: '/metricas', label: 'Métricas', icon: BarChart3 },
 ]
 const SETTINGS = [{ to: '/sitios', label: 'Sitios', icon: Globe }]
-const SOON = [
-  { to: '/conexiones', label: 'Conexiones', icon: Plug },
-  { to: '/seguridad', label: 'Seguridad', icon: ShieldCheck },
-]
+
 
 const TITLES = Object.fromEntries([...MAIN, ...SETTINGS, ...SOON].map((i) => [i.to, i.label]))
 
@@ -99,9 +96,6 @@ function Sidebar({ onNavigate }) {
       </Group>
       <Group title="Configuración">
         {SETTINGS.map((i) => <NavItem key={i.to} {...i} onClick={onNavigate} />)}
-      </Group>
-      <Group title="Próximas etapas">
-        {SOON.map((i) => <NavItem key={i.to} {...i} soon onClick={onNavigate} />)}
       </Group>
         {getToken() && (
           <button
