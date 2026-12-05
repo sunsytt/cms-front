@@ -1,42 +1,54 @@
-# cms-front — panel del CMS
+# cms-front
 
-Interfaz (React + Vite + Tailwind, JavaScript) que habla **solo con la API del CMS** (`cms-api`).
-Paleta y estilo basados en tu referencia (Honeydew, Cornsilk, Vanilla Custard, Willow Green, Emerald), con tema claro y oscuro.
+Panel de administración del CMS. Desde aquí se gestionan sitios, artículos, proyectos y páginas, se genera el sitio estático, se publica en GitHub y se consultan las métricas con gráficas.
 
-## Qué incluye
-| Sección | Qué hace |
+## Stack
+
+- React + Vite (JSX)
+- Tailwind CSS
+- Desplegado en Vercel
+
+## Variables de entorno
+
+| Variable | Descripción |
 |---|---|
-| Resumen | Conteos, lista "antes de publicar" y última generación |
-| Artículos | Lista con filtros y búsqueda; editor Markdown con vista previa, contador de 160 caracteres, borrador/publicado |
-| Proyectos | Alta, edición, orden y destacados |
-| Landing / Sobre mí / Contacto | Formularios con listas editables (subir, bajar, quitar) |
-| Publicar | Botón "Generar sitio", resultado, descargas `.zip` e historial |
-| Métricas | Visitas y visitantes únicos (datos de prueba mientras `USE_MOCKS=true`) |
-| Sitios | Crear, editar y cambiar entre sitios |
-| Plantillas, Conexiones, Seguridad | Marcadas como "pronto" (requieren cambios en la API) |
+| `VITE_API_URL` | URL pública de `cms-api`, **sin `/` al final**. Ej: `https://api.tudominio.com` |
 
-## Cómo correrlo (Git Bash en Windows)
-Necesitas Node 18 o superior y el CMS API encendido en el puerto 8000.
+Vite incrusta las variables al compilar: si la cambias en Vercel, haz un **Redeploy**.
 
-```bash
-cd cms-front
-cp .env.example .env        # solo si tu API no está en http://localhost:8000
-npm install
-npm run dev                 # abre http://localhost:5173
+Para desarrollo local crea un `.env.local`:
+
+```
+VITE_API_URL=http://localhost:8000
 ```
 
-Para generar la versión de producción (la que irá a Vercel): `npm run build` (carpeta `dist/`).
+## Desarrollo local
 
-## Cuando lo subas a Vercel
-- Variable de entorno `VITE_API_URL` con la URL pública de tu CMS API.
-- En el CMS API, cambia `allow_origins` de `*` a la URL de Vercel.
-- Como es una SPA, agrega un `vercel.json` con una regla que mande todas las rutas a `index.html`:
-  `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`
+```bash
+npm install
+npm run dev        # servidor de desarrollo
+npm run build      # compilación de producción
+npm run preview    # probar la compilación
+```
 
-## Novedades: formato, temas, plantillas y programación
+## Despliegue en Vercel
 
-- **Barra de formato** del editor: negrita, cursiva (Ctrl+B / Ctrl+I), tamaño de letra, títulos, listas, enlace y bloques
-  (Nota, Consejo, Advertencia, Cita). Negrita/cursiva son Markdown; tamaño y bloques son etiquetas HTML que entiende el blog.
-- **Tema por artículo**: cada artículo elige una plantilla o usa la predeterminada del sitio. La vista previa lo muestra.
-- **Plantillas**: galería, duplicar las incluidas, editor de colores/tipografías/bloques con vista previa al instante y "Usar en el sitio".
-- **Programar**: en el editor elige *Programar* y una fecha/hora local. El CMS genera el sitio a esa hora (debe estar encendido).
+1. *Add New Project* → importa este repo.
+2. Framework: Vite (se detecta solo).
+3. Agrega `VITE_API_URL` en *Environment Variables*.
+4. Deploy y copia la URL (`https://algo.vercel.app`).
+5. En el servidor, pon esa URL en `FRONT_ORIGIN` del `.env` de `deploy/` y ejecuta `docker compose up -d` para que el CMS la acepte.
+
+Vercel construye lo que hay en GitHub, en la rama de producción (*Settings → Git → Production Branch*). Prueba `npm run build` en local antes de hacer push.
+
+## Uso
+
+1. Abre la URL del panel e inicia sesión con `ADMIN_PASSWORD`.
+2. En *Sitios*: URL pública, repos del blog y la landing, rama y diseño.
+3. **Publicar → Generar → Publicar en GitHub**.
+4. En el repo de destino: *Settings → Pages → Deploy from a branch* (la misma rama).
+
+## Problemas frecuentes
+
+- **"No se pudo conectar":** `FRONT_ORIGIN` en el servidor no coincide exactamente con la URL de Vercel, o `VITE_API_URL` está mal o sin redeploy. Revisa la consola del navegador (`F12`): un error de CORS apunta a `FRONT_ORIGIN`.
+- **El build en Vercel falla con "Could not resolve":** hay un import a un archivo borrado o que no se subió a GitHub. Verifica con `git status` y `git ls-files`; en Linux importan las mayúsculas.
